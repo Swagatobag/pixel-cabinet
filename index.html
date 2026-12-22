@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PIXEL CABINET — Free Viral HTML5 Retro Arcade Games</title>
+  <meta name="description" content="Play six ultra-polished HTML5 retro arcade games instantly in your browser. Snake Overdrive, Asteroid Drift, Brick Breaker Blitz, Chrome Flap, Tetra Stack 84, and Star Invaders. No installs, 8-bit Web Audio SFX, mobile touch controls, and shareable high scores.">
+  <meta property="og:title" content="PIXEL CABINET — Retro HTML5 Arcade">
+  <meta property="og:description" content="Six classic arcade cabinets rebuilt with modern juice, procedural 8-bit sound, and instant score challenges. Play free in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/arcade-hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PIXEL CABINET — Retro HTML5 Arcade">
+  <meta name="twitter:description" content="Can you beat my high score? Six free viral HTML5 retro games right in your browser.">
+  <meta name="twitter:image" content="assets/arcade-hero.jpg">
+  <meta name="theme-color" content="#121315">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121315'/%3E%3Crect x='6' y='8' width='20' height='14' rx='2' fill='%2338ef9b'/%3E%3Crect x='9' y='11' width='4' height='4' fill='%23121315'/%3E%3Crect x='19' y='11' width='4' height='4' fill='%23121315'/%3E%3Ccircle cx='11' cy='26' r='2.4' fill='%23ff4b4b'/%3E%3Crect x='17' y='24.5' width='4' height='3' rx='1' fill='%23ffb830'/%3E%3Crect x='22' y='24.5' width='4' height='3' rx='1' fill='%2338ef9b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brand-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot amber"></span>
+          <span class="dot mint"></span>
+        </span>
+        <span class="brand-text">PIXEL CABINET</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#cabinets" class="nav-link">Games</a>
+        <a href="#leaderboard" class="nav-link">High Scores</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-toggle-crt" aria-pressed="true" title="Toggle CRT scanlines">
+          <span class="btn-label-mono">CRT</span>
+          <span class="status-pip" id="crt-pip"></span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-toggle-sound" aria-pressed="false" title="Toggle 8-bit sound">
+          <svg class="icon-svg" id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-svg hidden" id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">Six retro classics.<br>Built to eat your evening.</h1>
+          <p class="hero-subtitle">
+            Instant zero-lag HTML5 arcade cabinets with procedural 8-bit audio,
+            touch controls, and shareable high-score challenges. Insert zero coins.
+          </p>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary" id="btn-play-random">
+              <span>Quick Play</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+            </button>
+            <a href="#cabinets" class="btn btn-secondary" id="btn-browse-games">Browse 6 Games</a>
+          </div>
+
+          <dl class="hero-stats" aria-label="Your arcade progress">
+            <div class="stat-item">
+              <dt>Cabinet Total</dt>
+              <dd id="stat-total-score">0</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Coins Played</dt>
+              <dd id="stat-total-plays">0</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Top Cabinet</dt>
+              <dd id="stat-top-game">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <figure class="hero-frame">
+            <img src="assets/arcade-hero.jpg" alt="Matte charcoal retro Japanese arcade cabinet with glowing phosphor CRT display, red joystick, and emerald and amber buttons" width="1280" height="720" loading="eager">
+            <figcaption class="hero-frame-bar">
+              <span class="cabinet-code">CAB-84 // TOKYO EDITION</span>
+              <span class="cabinet-state">FREE PLAY</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Library Section -->
+    <section class="section" id="cabinets">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Select Cabinet</h2>
+            <p class="section-desc">Each game runs at 60 FPS on desktop and mobile with persistent personal bests.</p>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filter games by genre">
+            <button type="button" class="filter-chip active" data-filter="all" role="tab" aria-selected="true" id="filter-all">All</button>
+            <button type="button" class="filter-chip" data-filter="action" role="tab" aria-selected="false" id="filter-action">Action</button>
+            <button type="button" class="filter-chip" data-filter="shooter" role="tab" aria-selected="false" id="filter-shooter">Shooter</button>
+            <button type="button" class="filter-chip" data-filter="reflex" role="tab" aria-selected="false" id="filter-reflex">Reflex</button>
+            <button type="button" class="filter-chip" data-filter="puzzle" role="tab" aria-selected="false" id="filter-puzzle">Puzzle</button>
+          </div>
+        </div>
+
+        <div class="games-grid" id="games-grid" aria-live="polite">
+          <!-- Rendered dynamically by js/main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- High Scores Vault Section -->
+    <section class="section section-alt" id="leaderboard">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">High Score Vault</h2>
+            <p class="section-desc">Stored locally in your browser. Flex your cabinet totals and challenge friends.</p>
+          </div>
+          <div class="vault-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-share-summary">Copy Total Score</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-scores">Reset Data</button>
+          </div>
+        </div>
+
+        <div class="vault-layout">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Personal Bests</span>
+              <span class="panel-meta">6 CABINETS</span>
+            </div>
+            <div class="scores-table" id="best-scores-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Recent Runs</span>
+              <span class="panel-meta">LATEST 8</span>
+            </div>
+            <div class="recent-list" id="recent-runs-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-text">PIXEL CABINET</span>
+        <span class="footer-copy">Built with pure HTML5 Canvas &amp; Web Audio API. Zero trackers.</span>
+      </div>
+      <div class="footer-keys">
+        <span><kbd>Arrows</kbd>/<kbd>WASD</kbd> Move</span>
+        <span><kbd>Space</kbd> Action</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>R</kbd> Retry</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full Interactive Arcade Stage Modal -->
+  <div class="arcade-modal" id="arcade-modal" role="dialog" aria-modal="true" aria-labelledby="modal-game-title" aria-hidden="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="cabinet-stage" id="cabinet-stage">
+      <!-- Cabinet Header -->
+      <div class="stage-header">
+        <div class="stage-title-group">
+          <button type="button" class="stage-icon-btn" id="btn-close-modal" title="Back to Arcade (Esc)" aria-label="Close game">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div>
+            <h2 class="stage-title" id="modal-game-title">GAME</h2>
+            <p class="stage-genre" id="modal-game-genre">ARCADE</p>
+          </div>
+        </div>
+
+        <div class="stage-hud" aria-live="off">
+          <div class="hud-chip">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hud-score">0</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">BEST</span>
+            <span class="hud-value amber" id="hud-best">0</span>
+          </div>
+          <div class="hud-chip" id="hud-extra-chip">
+            <span class="hud-label" id="hud-extra-label">LVL</span>
+            <span class="hud-value mint" id="hud-extra-value">1</span>
+          </div>
+        </div>
+
+        <div class="stage-controls">
+          <button type="button" class="stage-icon-btn" id="btn-stage-pause" title="Pause / Resume (P)" aria-label="Pause game">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+          <button type="button" class="stage-icon-btn" id="btn-stage-restart" title="Restart (R)" aria-label="Restart game">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <polyline points="3 3 3 8 8 8"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="stage-icon-btn" id="btn-stage-sound" title="Toggle Audio" aria-label="Toggle sound">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="stage-sound-svg">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+          <button type="button" class="stage-icon-btn" id="btn-stage-fullscreen" title="Fullscreen" aria-label="Toggle fullscreen">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- CRT Screen Container -->
+      <div class="crt-frame" id="crt-frame">
+        <div class="crt-screen" id="crt-screen">
+          <canvas id="game-canvas" width="640" height="480"></canvas>
+          <div class="crt-scanlines" aria-hidden="true"></div>
+          <div class="crt-vignette" aria-hidden="true"></div>
+
+          <!-- Ready / Start Overlay -->
+          <div class="stage-overlay" id="overlay-ready">
+            <div class="overlay-card">
+              <p class="overlay-kicker" id="ready-kicker">READY PLAYER 1</p>
+              <h3 class="overlay-title" id="ready-title">SNAKE: OVERDRIVE</h3>
+              <p class="overlay-desc" id="ready-desc">Eat apples, build combos, and hold Shift/Space to boost.</p>
+              <div class="mode-picker" id="ready-modes"></div>
+              <button type="button" class="btn btn-primary btn-lg" id="btn-start-game">INSERT COIN · PLAY</button>
+              <p class="overlay-hint" id="ready-controls">Arrows / WASD to steer · Space to boost</p>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div class="stage-overlay hidden" id="overlay-paused">
+            <div class="overlay-card compact">
+              <p class="overlay-kicker">PAUSED</p>
+              <h3 class="overlay-title">Take a breather</h3>
+              <div class="overlay-actions">
+                <button type="button" class="btn btn-primary" id="btn-resume-game">Resume</button>
+                <button type="button" class="btn btn-secondary" id="btn-paused-restart">Restart</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div class="stage-overlay hidden" id="overlay-gameover">
+            <div class="overlay-card">
+              <p class="overlay-kicker" id="gameover-kicker">GAME OVER</p>
+              <h3 class="overlay-score" id="gameover-score">0</h3>
+              <p class="overlay-best" id="gameover-best">PERSONAL BEST: 0</p>
+              <div class="overlay-badge hidden" id="gameover-medal">NEW HIGH SCORE</div>
+              <div class="overlay-actions">
+                <button type="button" class="btn btn-primary" id="btn-retry-game">Play Again</button>
+                <button type="button" class="btn btn-secondary" id="btn-share-score">Copy Challenge</button>
+              </div>
+              <p class="overlay-hint">Press <kbd>Space</kbd> or <kbd>R</kbd> for instant retry</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Strip & Mobile Pad -->
+      <div class="stage-footer">
+        <div class="controls-strip" id="stage-controls-hint">
+          <!-- Updated dynamically per game -->
+        </div>
+
+        <div class="touch-pad" id="touch-pad" aria-label="Touch game controls">
+          <div class="dpad" id="touch-dpad">
+            <button type="button" class="pad-btn up" data-key="ArrowUp" aria-label="Up">▲</button>
+            <button type="button" class="pad-btn left" data-key="ArrowLeft" aria-label="Left">◀</button>
+            <button type="button" class="pad-btn right" data-key="ArrowRight" aria-label="Right">▶</button>
+            <button type="button" class="pad-btn down" data-key="ArrowDown" aria-label="Down">▼</button>
+          </div>
+          <div class="action-buttons" id="touch-actions">
+            <button type="button" class="action-btn secondary" data-key="ShiftLeft" id="touch-btn-alt">ALT</button>
+            <button type="button" class="action-btn primary" data-key="Space" id="touch-btn-main">FIRE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
