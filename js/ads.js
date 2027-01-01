@@ -71,14 +71,8 @@ class ArcadeAdManager {
     const client = ARCADE_CONFIG.adsense.clientId;
     if (!client || client.includes('XXXX')) return;
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
-    if (ARCADE_CONFIG.adsense.testMode) {
-      script.dataset.adbreakTest = 'on';
-    }
-    script.onload = () => {
+    const existing = document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]');
+    const setupH5 = () => {
       if (ARCADE_CONFIG.adProvider === 'h5games') {
         window.adsbygoogle = window.adsbygoogle || [];
         window.adBreak = window.adConfig = function (o) {
@@ -87,6 +81,21 @@ class ArcadeAdManager {
         window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
       }
     };
+
+    if (existing) {
+      this.scriptLoaded = true;
+      setupH5();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
+    if (ARCADE_CONFIG.adsense.testMode) {
+      script.dataset.adbreakTest = 'on';
+    }
+    script.onload = setupH5;
     document.head.appendChild(script);
     this.scriptLoaded = true;
   }

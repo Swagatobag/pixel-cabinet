@@ -14,12 +14,12 @@ export const ARCADE_CONFIG = {
   //   'h5games'    -> Google H5 Games Ads (Ad Placement API: adBreak / adConfig) + AdSense banners
   //   'crazygames' -> CrazyGames SDK v3 (auto-detected when hosted on CrazyGames)
   //   'poki'       -> Poki SDK v2 (auto-detected when hosted on Poki)
-  adProvider: 'mock',
+  adProvider: 'adsense',
 
   adsense: {
-    // Replace with your approved Google AdSense publisher ID (e.g. 'ca-pub-1234567890123456')
-    clientId: 'ca-pub-XXXXXXXXXXXXXXXX',
-    testMode: true,
+    // Google AdSense Publisher ID
+    clientId: 'ca-pub-4083022883765989',
+    testMode: false,
     slots: {
       hubBanner: '0000000001',
       vaultBanner: '0000000002'
