@@ -101,14 +101,20 @@ class ArcadeAdManager {
   }
 
   renderBannerSlots() {
-    if (!ARCADE_CONFIG.rules.bannerEnabled || this.adsDisabledByEmbed) return;
+    const sections = document.querySelectorAll('.ad-slot-section');
+    if (!ARCADE_CONFIG.rules.bannerEnabled || this.adsDisabledByEmbed) {
+      sections.forEach((el) => el.classList.add('hidden'));
+      return;
+    }
+
     const slots = document.querySelectorAll('[data-ad-slot]');
 
     slots.forEach((container) => {
       const slotKey = container.dataset.adSlot;
       const liveId = ARCADE_CONFIG.adsense.slots[slotKey];
+      const hasRealSlot = isLiveAdSenseConfigured() && liveId && !liveId.startsWith('000000');
 
-      if (isLiveAdSenseConfigured() && liveId && !liveId.startsWith('000000')) {
+      if (hasRealSlot) {
         container.innerHTML = `
           <div class="ad-label-row">
             <span class="ad-label">ADVERTISEMENT</span>
@@ -125,15 +131,15 @@ class ArcadeAdManager {
         } catch {
           // Ad blocker or awaiting approval
         }
-      } else {
-        // Honest, crisp placeholder marquee for preview/unconfigured mode
+      } else if (ARCADE_CONFIG.adProvider === 'mock') {
+        // Honest, crisp placeholder marquee for local mock preview mode only
         const copy = slotKey === 'hubBanner'
           ? { title: 'Your AdSense Banner Here', sub: '728×90 / Responsive display slot · Zero layout shift · Configure in js/config.js' }
           : { title: 'Sponsored Cabinet Slot', sub: 'Secondary placement ready for Google AdSense or direct indie sponsors' };
 
         container.innerHTML = `
           <div class="ad-label-row">
-            <span class="ad-label">AD SLOT · ${ARCADE_CONFIG.adProvider.toUpperCase()} PREVIEW</span>
+            <span class="ad-label">AD SLOT · MOCK PREVIEW</span>
             <a href="sdk.html#ads" class="ad-setup-link">Configure AdSense →</a>
           </div>
           <div class="ad-mock-banner">
@@ -145,6 +151,9 @@ class ArcadeAdManager {
             <a href="sdk.html" class="btn btn-secondary btn-sm">SDK Docs</a>
           </div>
         `;
+      } else {
+        // Hide container cleanly until real Ad Unit Slot ID is provided
+        container.closest('.ad-slot-section')?.classList.add('hidden');
       }
     });
   }

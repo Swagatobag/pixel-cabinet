@@ -34,11 +34,13 @@ export const ARCADE_CONFIG = {
     // Duration of mock interstitial / rewarded preview ads (seconds)
     mockInterstitialSec: 3,
     mockRewardedSec: 4,
-    // Feature toggles
-    bannerEnabled: true,
-    interstitialEnabled: true,
-    rewardedEnabled: true,
-    consentBannerEnabled: true
+    // Hidden while awaiting Google AdSense approval (no placeholder ad UI for reviewers).
+    // Turn bannerEnabled back to true after pasting real Ad Unit Slot IDs above,
+    // and turn interstitialEnabled / rewardedEnabled true once approved for H5 Games Ads.
+    bannerEnabled: false,
+    interstitialEnabled: false,
+    rewardedEnabled: false,
+    consentBannerEnabled: false
   },
 
   analytics: {
