@@ -39,6 +39,7 @@
       <nav class="header-nav" aria-label="Primary navigation">
         <a href="#cabinets" class="nav-link">Games</a>
         <a href="#leaderboard" class="nav-link">High Scores</a>
+        <a href="sdk.html" class="nav-link" id="nav-sdk-link">SDK &amp; Ads</a>
       </nav>
 
       <div class="header-actions">
@@ -132,6 +133,13 @@
         <div class="games-grid" id="games-grid" aria-live="polite">
           <!-- Rendered dynamically by js/main.js -->
         </div>
+      </div>
+    </section>
+
+    <!-- Monetization Banner Slot (Zero Layout Shift) -->
+    <section class="ad-slot-section" id="hub-ad-section" aria-label="Advertisement">
+      <div class="container">
+        <div class="ad-banner-slot" data-ad-slot="hubBanner"></div>
       </div>
     </section>
 
@@ -289,6 +297,7 @@
               <div class="overlay-badge hidden" id="gameover-medal">NEW HIGH SCORE</div>
               <div class="overlay-actions">
                 <button type="button" class="btn btn-primary" id="btn-retry-game">Play Again</button>
+                <button type="button" class="btn btn-amber hidden" id="btn-reward-double">2× Score · Watch Ad</button>
                 <button type="button" class="btn btn-secondary" id="btn-share-score">Copy Challenge</button>
               </div>
               <p class="overlay-hint">Press <kbd>Space</kbd> or <kbd>R</kbd> for instant retry</p>

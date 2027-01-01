@@ -1,6 +1,8 @@
 import { audio } from './audio.js';
 import { storage } from './storage.js';
 import { setupHiDPICanvas, formatScore } from './canvas-utils.js';
+import { sdk } from './sdk.js';
+import { adManager } from './ads.js';
 
 import { snakeGame } from './games/snake.js';
 import { asteroidsGame } from './games/asteroids.js';
@@ -72,6 +74,7 @@ const els = {
   gameoverBest: document.getElementById('gameover-best'),
   gameoverMedal: document.getElementById('gameover-medal'),
   btnRetryGame: document.getElementById('btn-retry-game'),
+  btnRewardDouble: document.getElementById('btn-reward-double'),
   btnShareScore: document.getElementById('btn-share-score'),
 
   controlsHint: document.getElementById('stage-controls-hint'),
@@ -93,6 +96,7 @@ let gameInstance = null;
 let gameCtx = null;
 let gameState = 'idle'; // 'idle' | 'ready' | 'playing' | 'paused' | 'gameover'
 let lastScore = 0;
+let rewardClaimedThisRun = false;
 let gameRaf = null;
 let lastFrameTime = 0;
 
@@ -354,10 +358,12 @@ function openCabinet(gameId) {
     audio,
     onScore(val) {
       els.hudScore.textContent = formatScore(val);
+      sdk.emit('scoreUpdate', { gameId: game.id, score: Math.floor(Number(val) || 0) });
     },
     onExtra(label, val) {
       els.hudExtraLabel.textContent = label;
       els.hudExtraValue.textContent = String(val);
+      sdk.emit('extraUpdate', { gameId: game.id, label, value: val });
     },
     onGameOver(finalScore, meta = {}) {
       handleGameOver(finalScore, meta);
@@ -367,24 +373,34 @@ function openCabinet(gameId) {
   // Render an initial live frame underneath the ready card
   gameInstance.start(currentMode);
   gameInstance.render();
+  sdk.activeGameId = game.id;
+  sdk.emit('cabinetOpen', { gameId: game.id, title: game.title });
 
-  if (history.replaceState) {
+  if (history.replaceState && !document.body.classList.contains('embed-mode')) {
     history.replaceState(null, '', `#play=${game.id}`);
   }
 }
 
-function startActiveGame() {
+async function startActiveGame({ fromRetry = false } = {}) {
   if (!currentGame || !gameInstance) return;
+
+  if (fromRetry && adManager.shouldShowInterstitial()) {
+    await adManager.showInterstitial({ placement: 'retry' });
+  }
+
   audio.init();
   audio.start();
   storage.recordPlay(currentGame.id);
 
+  rewardClaimedThisRun = false;
   gameState = 'playing';
   els.overlayReady.classList.add('hidden');
   els.overlayPaused.classList.add('hidden');
   els.overlayGameOver.classList.add('hidden');
+  els.btnRewardDouble?.classList.add('hidden');
 
   gameInstance.start(currentMode);
+  sdk.emit('gameStart', { gameId: currentGame.id, mode: currentMode });
   lastFrameTime = performance.now();
   if (gameRaf) cancelAnimationFrame(gameRaf);
   gameRaf = requestAnimationFrame(gameLoop);
@@ -417,8 +433,57 @@ function handleGameOver(finalScore, meta = {}) {
   els.gameoverScore.textContent = formatScore(lastScore);
   els.gameoverBest.textContent = `PERSONAL BEST: ${formatScore(res.best)}`;
   els.gameoverMedal.classList.toggle('hidden', !res.isNewBest);
+
+  const canOfferDouble =
+    lastScore > 0 &&
+    !rewardClaimedThisRun &&
+    !adManager.adsDisabledByEmbed &&
+    sdk.config.rules.rewardedEnabled;
+  els.btnRewardDouble?.classList.toggle('hidden', !canOfferDouble);
+  if (els.btnRewardDouble) {
+    els.btnRewardDouble.disabled = false;
+    els.btnRewardDouble.textContent = '2× Score · Watch Ad';
+  }
+
   els.overlayGameOver.classList.remove('hidden');
 
+  adManager.onGameOver();
+  sdk.emit('gameOver', {
+    gameId: currentGame.id,
+    score: lastScore,
+    best: res.best,
+    isNewBest: res.isNewBest
+  });
+  if (res.isNewBest) {
+    sdk.emit('newHighScore', { gameId: currentGame.id, score: lastScore });
+  }
+
+  renderStatsAndVault();
+  renderGameCards();
+}
+
+async function handleDoubleScoreReward() {
+  if (!currentGame || rewardClaimedThisRun || lastScore <= 0) return;
+  els.btnRewardDouble.disabled = true;
+  const result = await adManager.showRewarded({ reason: 'double_score' });
+  if (!result.rewarded) {
+    els.btnRewardDouble.disabled = false;
+    showToast('Watch the ad to unlock 2× score');
+    return;
+  }
+
+  rewardClaimedThisRun = true;
+  lastScore = lastScore * 2;
+  const res = storage.recordScore(currentGame.id, `${currentGame.title} (2×)`, lastScore);
+  els.hudScore.textContent = formatScore(lastScore);
+  els.hudBest.textContent = formatScore(res.best);
+  els.gameoverScore.textContent = formatScore(lastScore);
+  els.gameoverBest.textContent = `PERSONAL BEST: ${formatScore(res.best)}`;
+  els.gameoverMedal.classList.toggle('hidden', !res.isNewBest);
+  els.btnRewardDouble.classList.add('hidden');
+
+  audio.bonus();
+  showToast(`2× Bonus unlocked! New score: ${formatScore(lastScore)}`);
   renderStatsAndVault();
   renderGameCards();
 }
@@ -429,15 +494,18 @@ function togglePause() {
     gameState = 'paused';
     els.overlayPaused.classList.remove('hidden');
     audio.click();
+    sdk.emit('pause', { gameId: currentGame?.id });
   } else if (gameState === 'paused') {
     gameState = 'playing';
     lastFrameTime = performance.now();
     els.overlayPaused.classList.add('hidden');
     audio.click();
+    sdk.emit('resume', { gameId: currentGame?.id });
   }
 }
 
 function closeCabinet() {
+  const closedId = currentGame?.id;
   if (gameRaf) {
     cancelAnimationFrame(gameRaf);
     gameRaf = null;
@@ -452,9 +520,10 @@ function closeCabinet() {
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});
   }
-  if (history.replaceState) {
+  if (history.replaceState && !document.body.classList.contains('embed-mode')) {
     history.replaceState(null, '', window.location.pathname);
   }
+  if (closedId) sdk.emit('cabinetClose', { gameId: closedId });
   renderStatsAndVault();
 }
 
@@ -478,8 +547,10 @@ window.addEventListener('keydown', (e) => {
 
   if (PREVENT_KEYS.has(e.code)) e.preventDefault();
 
+  if (adManager.adBusy) return;
+
   if (e.code === 'Escape') {
-    closeCabinet();
+    if (!document.body.classList.contains('embed-mode')) closeCabinet();
     return;
   }
 
@@ -489,7 +560,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (e.code === 'KeyR' && (gameState === 'playing' || gameState === 'paused' || gameState === 'gameover')) {
-    startActiveGame();
+    startActiveGame({ fromRetry: gameState === 'gameover' });
     return;
   }
 
@@ -499,7 +570,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (gameState === 'gameover' && (e.code === 'Space' || e.code === 'Enter')) {
-    startActiveGame();
+    startActiveGame({ fromRetry: true });
     return;
   }
 
@@ -523,14 +594,14 @@ function canvasPoint(e) {
 }
 
 els.canvas.addEventListener('pointerdown', (e) => {
-  if (!currentGame || !gameInstance || gameState !== 'playing') return;
+  if (!currentGame || !gameInstance || gameState !== 'playing' || adManager.adBusy) return;
   audio.init();
   const pt = canvasPoint(e);
   gameInstance.onPointerDown?.(pt.x, pt.y, e);
 });
 
 els.canvas.addEventListener('pointermove', (e) => {
-  if (!currentGame || !gameInstance || gameState !== 'playing') return;
+  if (!currentGame || !gameInstance || gameState !== 'playing' || adManager.adBusy) return;
   const pt = canvasPoint(e);
   gameInstance.onPointerMove?.(pt.x, pt.y, e);
 });
@@ -540,6 +611,7 @@ els.touchPad.querySelectorAll('[data-key]').forEach((btn) => {
   const keyCode = btn.dataset.key;
   const press = (e) => {
     e.preventDefault();
+    if (adManager.adBusy) return;
     audio.init();
     btn.classList.add('pressed');
     if (gameState === 'ready') {
@@ -570,13 +642,16 @@ els.btnCrt.addEventListener('click', toggleCrt);
 els.btnSound.addEventListener('click', toggleSound);
 els.btnStageSound.addEventListener('click', toggleSound);
 els.btnClose.addEventListener('click', closeCabinet);
-els.backdrop.addEventListener('click', closeCabinet);
+els.backdrop.addEventListener('click', () => {
+  if (!document.body.classList.contains('embed-mode')) closeCabinet();
+});
 els.btnPause.addEventListener('click', togglePause);
 els.btnResumeGame.addEventListener('click', togglePause);
-els.btnRestart.addEventListener('click', startActiveGame);
-els.btnPausedRestart.addEventListener('click', startActiveGame);
-els.btnStartGame.addEventListener('click', startActiveGame);
-els.btnRetryGame.addEventListener('click', startActiveGame);
+els.btnRestart.addEventListener('click', () => startActiveGame({ fromRetry: false }));
+els.btnPausedRestart.addEventListener('click', () => startActiveGame({ fromRetry: false }));
+els.btnStartGame.addEventListener('click', () => startActiveGame({ fromRetry: false }));
+els.btnRetryGame.addEventListener('click', () => startActiveGame({ fromRetry: true }));
+els.btnRewardDouble?.addEventListener('click', handleDoubleScoreReward);
 els.btnFullscreen.addEventListener('click', toggleFullscreen);
 
 els.btnPlayRandom.addEventListener('click', () => {
@@ -627,14 +702,49 @@ els.filterBtns.forEach((btn) => {
 });
 
 /* --------------------------------------------------------------------------
-   Boot
+   Boot (SDK + Ad Manager + Embed Support)
    -------------------------------------------------------------------------- */
-applySettings();
-renderStatsAndVault();
-renderGameCards();
-
-// Deep link support (#play=snake)
-const match = window.location.hash.match(/^#play=([a-z0-9-]+)$/i);
-if (match && GAMES_BY_ID[match[1]]) {
-  openCabinet(match[1]);
+const params = new URLSearchParams(window.location.search);
+const isEmbed = params.get('embed') === '1';
+if (params.get('crt') === '0') {
+  storage.updateSettings({ crt: false });
 }
+if (isEmbed) {
+  document.body.classList.add('embed-mode');
+}
+
+applySettings();
+sdk.init({
+  adManager,
+  games: GAMES,
+  hostController: {
+    openCabinet,
+    closeCabinet,
+    setPaused(wantPaused) {
+      if (wantPaused && gameState === 'playing') togglePause();
+      else if (!wantPaused && gameState === 'paused') togglePause();
+    },
+    setMuted(muted) {
+      storage.updateSettings({ muted: Boolean(muted) });
+      applySettings();
+    }
+  }
+});
+adManager.init({ audio });
+
+if (!isEmbed) {
+  renderStatsAndVault();
+  renderGameCards();
+}
+
+// Embed mode (?embed=1&game=snake) or deep link (#play=snake)
+const embedGame = params.get('game');
+const hashMatch = window.location.hash.match(/^#play=([a-z0-9-]+)$/i);
+if (embedGame && GAMES_BY_ID[embedGame]) {
+  openCabinet(embedGame);
+} else if (isEmbed) {
+  openCabinet(GAMES[0].id);
+} else if (hashMatch && GAMES_BY_ID[hashMatch[1]]) {
+  openCabinet(hashMatch[1]);
+}
+

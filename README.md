@@ -69,3 +69,17 @@ Share any specific game directly by appending `#play=<id>`:
 ## License
 
 MIT — fork it, remix it, add your own cabinets, and ship it.
+
+## SDK & Ad Monetization
+
+This repo ships with a ready-to-configure monetization & embedding layer (`sdk.html`):
+
+- **`js/config.js`**: Single-file toggle between `'mock'` preview ads, `'adsense'`, `'h5games'` (Google `adBreak`), `'crazygames'`, and `'poki'`.
+- **`js/sdk.js`** (`window.PixelCabinetSDK`): Lifecycle event bus (`gameStart`, `scoreUpdate`, `gameOver`, `rewardClaimed`, `adStart`, `adEnd`), GA4 `dataLayer` forwarding, CrazyGames/Poki portal auto-adapter, and iframe `postMessage` bridge.
+- **`js/ads.js`** (`ArcadeAdManager`):
+  - Zero-CLS **Hub Banner** ad slot (`data-ad-slot="hubBanner"`)
+  - Frequency-capped **Interstitial** ads between retries (every 3rd game over / 60s cooldown)
+  - **Rewarded Ads** (**2× Score · Watch Ad**) button on the Game Over overlay
+  - Persistent **Ad & Storage Consent** banner
+- **`ads.txt`**: Root template ready for your AdSense Publisher ID (`pub-XXXXXXXXXXXXXXXX`).
+- **Embed Mode**: Append `?embed=1&game=snake` (optional `&crt=0` or `&ads=0`) to embed any single cabinet inside an `<iframe>`.

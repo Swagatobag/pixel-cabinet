@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDK &amp; Ads Setup — PIXEL CABINET</title>
+  <meta name="description" content="Embed PIXEL CABINET HTML5 retro games on any website, listen to lifecycle events with PixelCabinetSDK, and configure Google AdSense, H5 Games Ads, CrazyGames, or Poki.">
+  <meta name="theme-color" content="#121315">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121315'/%3E%3Crect x='6' y='8' width='20' height='14' rx='2' fill='%2338ef9b'/%3E%3Ccircle cx='11' cy='26' r='2.4' fill='%23ff4b4b'/%3E%3Crect x='17' y='24.5' width='4' height='3' rx='1' fill='%23ffb830'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot amber"></span>
+          <span class="dot mint"></span>
+        </span>
+        <span class="brand-text">PIXEL CABINET</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="index.html#cabinets" class="nav-link">Games</a>
+        <a href="index.html#leaderboard" class="nav-link">High Scores</a>
+        <a href="sdk.html" class="nav-link" style="color: var(--mint);">SDK &amp; Ads</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">← Back to Arcade</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="docs-hero">
+      <div class="container">
+        <p class="overlay-kicker" style="margin-bottom: 10px;">DEVELOPER SDK &amp; MONETIZATION</p>
+        <h1 class="hero-title" style="font-size: clamp(30px, 4vw, 44px); margin-bottom: 12px;">
+          Embed games. Turn on ads in one file.
+        </h1>
+        <p class="hero-subtitle" style="margin-bottom: 0; max-width: 660px;">
+          Switch between built-in preview ads, Google AdSense, H5 Games Ads (<code>adBreak</code>),
+          CrazyGames, or Poki inside <code>js/config.js</code>. Test live ad breaks and copy iframe
+          embed snippets below.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="embed">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Embed Code Builder</h2>
+            <p class="section-desc">Paste any cabinet onto WordPress, Notion, Webflow, or your own site.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-embed">Copy Snippet</button>
+        </div>
+
+        <div class="docs-card">
+          <div class="embed-controls">
+            <div class="field-group">
+              <label for="embed-game">Game Cabinet</label>
+              <select id="embed-game">
+                <option value="snake">SNAKE: OVERDRIVE</option>
+                <option value="asteroids">ASTEROID DRIFT</option>
+                <option value="breakout">BRICK BREAKER: BLITZ</option>
+                <option value="flappy">CHROME FLAP: SKYWARD</option>
+                <option value="tetris">TETRA STACK: 84</option>
+                <option value="invaders">STAR INVADERS</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="embed-crt">Display Style</label>
+              <select id="embed-crt">
+                <option value="1">CRT Scanlines On</option>
+                <option value="0">Flat Clean Screen</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="embed-ads">Ad Mode</label>
+              <select id="embed-ads">
+                <option value="1">Allow Ads</option>
+                <option value="0">Ad-Free Embed</option>
+              </select>
+            </div>
+          </div>
+
+          <pre class="code-block" id="embed-code-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="ads">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Ad Tester &amp; Setup</h2>
+            <p class="section-desc">Preview interstitial and rewarded ad flows right now before AdSense approval.</p>
+          </div>
+        </div>
+
+        <div class="docs-grid">
+          <div class="docs-card">
+            <h3>Live Ad Break Sandbox</h3>
+            <p>
+              Trigger the exact ad overlays your players see between retries and on the
+              <strong>2× Score · Watch Ad</strong> rewarded bonus button.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-test-interstitial">Test Interstitial Ad</button>
+              <button type="button" class="btn btn-amber btn-sm" id="btn-test-rewarded">Test Rewarded Ad</button>
+            </div>
+            <div class="sdk-log-box" id="sdk-log-box">Ready. Click a test button to inspect SDK events...</div>
+          </div>
+
+          <div class="docs-card">
+            <h3>Go Live with Google AdSense / H5 Games</h3>
+            <ol class="sdk-checklist">
+              <li>Host this repo on <code>vercel.app</code> (or a custom domain).</li>
+              <li>Open <code>ads.txt</code> and replace <code>pub-XXXXXXXXXXXXXXXX</code> with your AdSense Publisher ID.</li>
+              <li>Open <code>js/config.js</code> and set:
+                <code>adProvider: 'adsense'</code> (display banners) or <code>'h5games'</code> (interstitial + rewarded).</li>
+              <li>Paste your real <code>clientId</code> and banner slot IDs in <code>ARCADE_CONFIG.adsense</code>.</li>
+              <li>Push to GitHub — Vercel auto-redeploys with live ads enabled.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="api">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">JavaScript SDK &amp; Portal Bridge</h2>
+            <p class="section-desc">Zero-dependency event bus exposed on <code>window.PixelCabinetSDK</code>.</p>
+          </div>
+        </div>
+
+        <div class="docs-grid">
+          <div class="docs-card">
+            <h3>Listen to Game &amp; Ad Events</h3>
+            <pre class="code-block">// Subscribe to lifecycle events inside your site
+window.PixelCabinetSDK.on('gameOver', ({ gameId, score, isNewBest }) =&gt; {
+  console.log(gameId, score, isNewBest);
+});
+
+window.PixelCabinetSDK.on('rewardClaimed', ({ reason, provider }) =&gt; {
+  console.log('Player unlocked:', reason, provider);
+});
+
+// Trigger ad breaks programmatically
+await window.PixelCabinetSDK.showInterstitial('custom_break');
+const res = await window.PixelCabinetSDK.showRewarded('double_score');</pre>
+          </div>
+
+          <div class="docs-card">
+            <h3>Iframe <code>postMessage</code> API</h3>
+            <pre class="code-block">// Parent page receives events from embedded cabinet
+window.addEventListener('message', (e) =&gt; {
+  if (e.data?.source !== 'pixel-cabinet') return;
+  console.log(e.data.event, e.data.payload);
+});
+
+// Control an embedded cabinet from parent page
+frame.contentWindow.postMessage({
+  source: 'pixel-cabinet-host',
+  command: 'pause' // 'play' | 'resume' | 'mute' | 'close'
+}, '*');</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-text">PIXEL CABINET</span>
+        <span class="footer-copy">Built for instant Vercel hosting, portals, and embedded web arcades.</span>
+      </div>
+      <div class="footer-keys">
+        <a href="index.html" class="nav-link">← Back to Games</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { sdk } from './js/sdk.js';
+    import { adManager } from './js/ads.js';
+
+    const logBox = document.getElementById('sdk-log-box');
+    const gameSelect = document.getElementById('embed-game');
+    const crtSelect = document.getElementById('embed-crt');
+    const adsSelect = document.getElementById('embed-ads');
+    const codeOut = document.getElementById('embed-code-out');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function appendLog(eventName, payload) {
+      const time = new Date().toLocaleTimeString([], { hour12: false });
+      const line = document.createElement('div');
+      line.textContent = `[${time}] ${eventName} ${JSON.stringify(payload)}`;
+      if (logBox.textContent.startsWith('Ready.')) logBox.innerHTML = '';
+      logBox.prepend(line);
+    }
+
+    sdk.init({ adManager });
+    adManager.init({});
+    sdk.on('*', (eventName, payload) => appendLog(eventName, payload));
+
+    function updateEmbedCode() {
+      const code = sdk.getEmbedCode(gameSelect.value, {
+        crt: crtSelect.value === '1',
+        ads: adsSelect.value === '1'
+      });
+      codeOut.textContent = code;
+    }
+
+    gameSelect.addEventListener('change', updateEmbedCode);
+    crtSelect.addEventListener('change', updateEmbedCode);
+    adsSelect.addEventListener('change', updateEmbedCode);
+    updateEmbedCode();
+
+    document.getElementById('btn-copy-embed').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(codeOut.textContent);
+        showToast('Embed snippet copied!');
+      } catch {
+        showToast('Select and copy snippet manually');
+      }
+    });
+
+    document.getElementById('btn-test-interstitial').addEventListener('click', async () => {
+      const res = await sdk.showInterstitial('docs_sandbox');
+      showToast(res.shown ? 'Interstitial completed' : 'Interstitial skipped');
+    });
+
+    document.getElementById('btn-test-rewarded').addEventListener('click', async () => {
+      const res = await sdk.showRewarded('sandbox_bonus');
+      showToast(res.rewarded ? 'Reward unlocked!' : 'Reward canceled');
+    });
+  </script>
+</body>
+</html>
